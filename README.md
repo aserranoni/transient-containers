@@ -32,12 +32,14 @@ While packages like `docker.el` provide heavy-duty robust Dashboards to manage a
 ## Usage
 Simply run `M-x transient-containers` (or your bound key). 
 
-This command invokes the Transient popup menu. Under the hood, the package will automatically fetch the currently running containers from your selected backend, and present you with options:
+This command will immediately ask you to **select a running container** via `completing-read`. Under the hood, the package automatically queries your current backend (Docker, Podman, or macOS Native) for active containers.
 
-* `d`: **Dired** - Use `completing-read` to pick a running container, then automatically jump into `dired` at its filesystem root directory `/`.
-* `f`: **Find File** - Use `completing-read` to pick a container, then drop into `find-file` at the container's root.
-* `s`: **Shell** - Spawns a TRAMP `*shell*` inside the container immediately.
-* `b`: **Toggle Backend** - Switch your backend instantly between `docker`, `podman`, or `macOS native (container)`.
+Once selected, the Transient popup menu will open, offering actions for that specific container:
+
+* `d`: **Dired** - Jump into `dired` at the container's filesystem root directory (`/`).
+* `f`: **Find File** - Drop into `find-file` completion from the container's root.
+* `s`: **Shell** - Spawn a TRAMP `*shell*` inside the container immediately.
+* `b`: **Toggle Backend** - Switch your backend instantly between `docker`, `podman`, or `macOS native (container)`. Doing this restarts the container selection interface.
 
 ## Features
 * **Zero Configuration**: Figures out the running containers and maps the correct TRAMP paths instantly.

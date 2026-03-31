@@ -40,6 +40,9 @@ Either `docker', `podman', or `container' (Apple native)."
                    (tramp-remote-shell-login ("-l"))
                    (tramp-remote-shell-args ("-i" "-c"))))))
 
+(defvar transient-containers--current-container nil
+  "Internal variable to store the selected container.")
+
 (defun transient-containers--get-backend-string ()
   "Return backend as a string."
   (symbol-name transient-containers-backend))
@@ -69,16 +72,14 @@ Either `docker', `podman', or `container' (Apple native)."
 (transient-define-suffix transient-containers-dired ()
   "Open Dired in the selected container."
   (interactive)
-  (let* ((container (transient-containers--select-container))
-         (path (transient-containers--tramp-path container)))
+  (let ((path (transient-containers--tramp-path transient-containers--current-container)))
     (dired path)))
 
 ;;;###autoload (autoload 'transient-containers-find-file "transient-containers" nil t)
 (transient-define-suffix transient-containers-find-file ()
   "Find file in the selected container."
   (interactive)
-  (let* ((container (transient-containers--select-container))
-         (path (transient-containers--tramp-path container)))
+  (let ((path (transient-containers--tramp-path transient-containers--current-container)))
     (let ((default-directory path))
       (call-interactively 'find-file))))
 
@@ -86,10 +87,9 @@ Either `docker', `podman', or `container' (Apple native)."
 (transient-define-suffix transient-containers-shell ()
   "Open a shell in the selected container."
   (interactive)
-  (let* ((container (transient-containers--select-container))
-         (path (transient-containers--tramp-path container)))
+  (let ((path (transient-containers--tramp-path transient-containers--current-container)))
     (let ((default-directory path))
-      (shell (format "*shell: %s*" container)))))
+      (shell (format "*shell: %s*" transient-containers--current-container)))))
 
 (transient-define-suffix transient-containers-toggle-backend ()
   "Toggle between docker, podman, and macOS container backend."
@@ -100,17 +100,25 @@ Either `docker', `podman', or `container' (Apple native)."
           ('podman 'container)
           ('container 'docker)
           (_ 'docker)))
-  (message "Transient containers backend set to %s" transient-containers-backend))
+  (message "Transient containers backend set to %s" transient-containers-backend)
+  (transient-containers))
 
-;;;###autoload
-(transient-define-prefix transient-containers ()
+(transient-define-prefix transient-containers--menu ()
   "Transient menu for container TRAMP access."
-  ["Actions"
+  [:description (lambda () (format "Actions for container: %s" transient-containers--current-container))
+   "Actions"
    ("d" "Dired" transient-containers-dired)
    ("f" "Find File" transient-containers-find-file)
    ("s" "Shell" transient-containers-shell)]
   ["Settings"
-   ("b" "Toggle Backend (Docker/Podman/macOS)" transient-containers-toggle-backend :transient t)])
+   ("b" "Toggle Backend (Docker/Podman/macOS)" transient-containers-toggle-backend)])
+
+;;;###autoload
+(defun transient-containers ()
+  "Select a container and open the action menu."
+  (interactive)
+  (setq transient-containers--current-container (transient-containers--select-container))
+  (transient-containers--menu))
 
 (provide 'transient-containers)
 ;;; transient-containers.el ends here
