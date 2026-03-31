@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        emacs_version: ['29.1', '29.2']
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Emacs
+        uses: purcell/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs_version }}
+
+      - name: Install Dependencies
+        run: |
+          # The package depends on 'transient', which is built-in for 28+, but ensuring load is safe.
+          # Here we just execute the test which loads the local files.
+
+      - name: Run Tests
+        run: |
+          emacs -Q --batch \
+            -L . \
+            -L test \
+            -l test/transient-containers-test.el \
+            -f ert-run-tests-batch-and-exit
